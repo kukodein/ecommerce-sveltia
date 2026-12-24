@@ -9,6 +9,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
+import { ROUTES, withBase } from "@/lib/routes";
 
 export interface MenuItem {
   label: string;
@@ -22,10 +23,12 @@ interface MobileMenuProps {
 }
 
 function isRouteActive(itemUrl: string, currentPath: string): boolean {
-  if (itemUrl === "/") {
-    return currentPath === "/";
+  const target = withBase(itemUrl);
+  const home = ROUTES.home;
+  if (target === home || target === home.replace(/\/$/, "")) {
+    return currentPath === home || currentPath === home.replace(/\/$/, "");
   }
-  return currentPath === itemUrl || currentPath.startsWith(`${itemUrl}/`);
+  return currentPath === target || currentPath.startsWith(`${target}/`);
 }
 
 export function MobileMenu({ siteName, items, currentPath }: MobileMenuProps) {
@@ -56,7 +59,7 @@ export function MobileMenu({ siteName, items, currentPath }: MobileMenuProps) {
             return (
               <a
                 key={item.url + item.label}
-                href={item.url}
+                href={withBase(item.url)}
                 onClick={() => setOpen(false)}
                 aria-current={active ? "page" : undefined}
                 className={cn(

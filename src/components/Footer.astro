@@ -1,6 +1,6 @@
 ---
 import type { MenuItem } from "@/components/react/MobileMenu";
-import { ROUTES } from "@/lib/routes";
+import { ROUTES, withBase } from "@/lib/routes";
 
 interface Props {
   siteName: string;
@@ -31,7 +31,7 @@ const currentYear = new Date().getFullYear();
           <nav aria-label="Menu footer" class="flex flex-wrap items-center gap-x-6 gap-y-2">
             {footerMenu.map((item) => (
               <a
-                href={item.url}
+                href={withBase(item.url)}
                 class="text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background rounded-sm"
               >
                 {item.label}
