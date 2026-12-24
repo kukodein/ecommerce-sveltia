@@ -4,7 +4,7 @@ import sitemap from "@astrojs/sitemap";
 import tailwindcss from "@tailwindcss/vite";
 
 export default defineConfig({
-  site: "https://toko-minimalis.netlify.app",
+  site: "https://lab.kukode.my.id/ecommerce-sveltia",
   output: "static",
   integrations: [
     react(),
