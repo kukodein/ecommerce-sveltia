@@ -1,0 +1,109 @@
+---
+import { getCollection } from "astro:content";
+import { getImage } from "astro:assets";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import {
+  ProductExplorer,
+  type ExplorerProductItem,
+} from "@/components/react/ProductExplorer";
+import type { CategoryOption } from "@/components/react/FilterPanel";
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb";
+import { getProductPriceBounds } from "@/lib/variants";
+import { ROUTES } from "@/lib/routes";
+
+const allCategories = await getCollection("categories");
+const categoryMap = new Map(allCategories.map((c) => [c.id, c.data.name]));
+
+const rawProducts = await getCollection("products", ({ data }) => !data.draft);
+const sortedProducts = [...rawProducts].sort(
+  (a, b) => b.data.publishedAt.getTime() - a.data.publishedAt.getTime()
+);
+
+const explorerProducts: ExplorerProductItem[] = await Promise.all(
+  sortedProducts.map(async (product) => {
+    const firstImg = product.data.gallery[0];
+    let optimizedSrc: string | undefined;
+    let width = 600;
+    let height = 600;
+
+    if (firstImg) {
+      const optimized = await getImage({
+        src: firstImg,
+        width: 600,
+        height: 600,
+        format: "webp",
+      });
+      optimizedSrc = optimized.src;
+      width = Number(optimized.attributes.width) || 600;
+      height = Number(optimized.attributes.height) || 600;
+    }
+
+    const { minPrice, maxPrice } = getProductPriceBounds({
+      price: product.data.price,
+      variants: product.data.variants,
+    });
+
+    const catSlug = product.data.category.id;
+    const catName = categoryMap.get(catSlug) ?? catSlug;
+
+    return {
+      slug: product.id,
+      name: product.data.name,
+      categorySlug: catSlug,
+      categoryName: catName,
+      imageSrc: optimizedSrc,
+      imageWidth: width,
+      imageHeight: height,
+      minPrice,
+      maxPrice,
+      publishedAtMs: product.data.publishedAt.getTime(),
+    };
+  })
+);
+
+const categoryOptions: CategoryOption[] = allCategories.map((cat) => ({
+  slug: cat.id,
+  name: cat.data.name,
+  count: explorerProducts.filter((p) => p.categorySlug === cat.id).length,
+}));
+
+const allPrices = explorerProducts.flatMap((p) => [p.minPrice, p.maxPrice]);
+const globalMinPrice = allPrices.length > 0 ? Math.min(...allPrices) : 0;
+const globalMaxPrice = allPrices.length > 0 ? Math.max(...allPrices) : 1000000;
+---
+
+<BaseLayout
+  title="Katalog Produk"
+  description="Jelajahi seluruh koleksi produk kami. Gunakan filter kategori, harga, dan pencarian untuk menemukan produk pilihan Anda."
+>
+  <div class="mx-auto max-w-6xl px-4 py-8 md:px-6">
+    <div class="mb-4">
+      <Breadcrumb>
+        <BreadcrumbList>
+          <BreadcrumbItem>
+            <BreadcrumbLink href={ROUTES.home}>Beranda</BreadcrumbLink>
+          </BreadcrumbItem>
+          <BreadcrumbSeparator />
+          <BreadcrumbItem>
+            <BreadcrumbPage>Produk</BreadcrumbPage>
+          </BreadcrumbItem>
+        </BreadcrumbList>
+      </Breadcrumb>
+    </div>
+
+    <ProductExplorer
+      client:load
+      products={explorerProducts}
+      categories={categoryOptions}
+      globalMinPrice={globalMinPrice}
+      globalMaxPrice={globalMaxPrice}
+    />
+  </div>
+</BaseLayout>

@@ -1,0 +1,29 @@
+---
+interface HighlightItem {
+  title: string;
+  text: string;
+}
+
+interface Props {
+  items: HighlightItem[];
+}
+
+const { items } = Astro.props;
+---
+
+{
+  items.length > 0 && (
+    <section aria-label="Keunggulan layanan" class="border-t border-border pt-10">
+      <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {items.map((item) => (
+          <div class="rounded-md border border-border bg-card p-5">
+            <h2 class="text-sm font-semibold text-foreground">{item.title}</h2>
+            <p class="mt-1.5 text-sm text-muted-foreground leading-relaxed">
+              {item.text}
+            </p>
+          </div>
+        ))}
+      </div>
+    </section>
+  )
+}

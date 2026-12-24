@@ -1,0 +1,26 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { ROUTES } from "@/lib/routes";
+---
+
+<BaseLayout
+  title="404 Halaman Tidak Ditemukan"
+  description="Halaman yang Anda cari tidak ditemukan."
+  noindex={true}
+>
+  <div class="mx-auto flex max-w-3xl flex-col items-center justify-center px-4 py-24 text-center md:px-6">
+    <p class="text-4xl font-semibold tracking-tight text-foreground">404</p>
+    <h1 class="mt-2 text-lg font-medium text-foreground">
+      Halaman tidak ditemukan
+    </h1>
+    <p class="mt-2 max-w-md text-sm text-muted-foreground">
+      Maaf, halaman yang Anda tuju tidak tersedia atau telah dipindahkan.
+    </p>
+    <a
+      href={ROUTES.home}
+      class="mt-6 inline-flex h-10 items-center justify-center rounded-md bg-primary px-5 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background"
+    >
+      Kembali ke Beranda
+    </a>
+  </div>
+</BaseLayout>

@@ -1,0 +1,238 @@
+---
+import { getCollection, getEntry, render } from "astro:content";
+import { getImage } from "astro:assets";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import ProductCard from "@/components/ProductCard.astro";
+import ProductGrid from "@/components/ProductGrid.astro";
+import Prose from "@/components/Prose.astro";
+import {
+  ProductGallery,
+  type GalleryImageItem,
+} from "@/components/react/ProductGallery";
+import {
+  ProductPurchase,
+  type ResolvedProductVariant,
+} from "@/components/react/ProductPurchase";
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb";
+import { getProductPriceBounds } from "@/lib/variants";
+import { ROUTES } from "@/lib/routes";
+
+export async function getStaticPaths() {
+  const products = await getCollection("products", ({ data }) => !data.draft);
+  return products.map((product) => ({
+    params: { slug: product.id },
+    props: { product },
+  }));
+}
+
+const { product } = Astro.props;
+const { Content } = await render(product);
+
+const categoryEntry = await getEntry(product.data.category);
+const categoryName = categoryEntry?.data.name ?? product.data.category.id;
+const categorySlug = product.data.category.id;
+
+// Kumpulkan semua gambar gallery + gambar varian unik, lalu optimalkan lewat astro:assets
+const rawImages = [...product.data.gallery];
+if (product.data.variants) {
+  for (const v of product.data.variants) {
+    if (v.image && !rawImages.some((img) => img.src === v.image?.src)) {
+      rawImages.push(v.image);
+    }
+  }
+}
+
+const originalSrcToOptimized = new Map<string, GalleryImageItem>();
+const galleryImages: GalleryImageItem[] = [];
+
+for (let i = 0; i < rawImages.length; i++) {
+  const rawImg = rawImages[i];
+  const opt = await getImage({
+    src: rawImg,
+    width: 800,
+    height: 800,
+    format: "webp",
+  });
+  const item: GalleryImageItem = {
+    src: opt.src,
+    width: Number(opt.attributes.width) || 800,
+    height: Number(opt.attributes.height) || 800,
+    alt: `${product.data.name} - Gambar ${i + 1}`,
+  };
+  galleryImages.push(item);
+  originalSrcToOptimized.set(rawImg.src, item);
+}
+
+const resolvedVariants: ResolvedProductVariant[] | undefined =
+  product.data.variants?.map((v) => ({
+    options: v.options,
+    price: v.price,
+    imageSrc: v.image
+      ? originalSrcToOptimized.get(v.image.src)?.src
+      : undefined,
+  }));
+
+// Produk Terkait: maks 4 produk dari kategori yang sama (PRD.md §6.4)
+const allProducts = await getCollection(
+  "products",
+  ({ id, data }) => !data.draft && id !== product.id && data.category.id === categorySlug
+);
+const relatedProducts = allProducts.slice(0, 4);
+
+// Ekstrak meta description polos (160 karakter pertama, tanpa Markdown, PRD.md §6.4)
+const plainBody = (product.body ?? "")
+  .replace(/#{1,6}\s+/g, "")
+  .replace(/(\*\*|__|\*|_)/g, "")
+  .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+  .replace(/[-*+]\s+/g, "")
+  .replace(/\s+/g, " ")
+  .trim();
+const metaDescription =
+  plainBody.slice(0, 160) ||
+  `Beli ${product.data.name} di katalog kami. Pilih variasi dan pesan langsung via WhatsApp.`;
+
+const { minPrice, maxPrice, hasVariants } = getProductPriceBounds({
+  price: product.data.price,
+  variants: product.data.variants,
+});
+
+// Structured data Product dengan Offer / AggregateOffer tanpa properti availability (PRD.md §6.4)
+const productJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Product",
+  name: product.data.name,
+  description: metaDescription,
+  image: galleryImages.map(
+    (img) => new URL(img.src, Astro.site ?? Astro.url.origin).toString()
+  ),
+  category: categoryName,
+  offers:
+    hasVariants && minPrice !== maxPrice
+      ? {
+          "@type": "AggregateOffer",
+          priceCurrency: "IDR",
+          lowPrice: minPrice,
+          highPrice: maxPrice,
+          offerCount: product.data.variants?.length ?? 1,
+        }
+      : {
+          "@type": "Offer",
+          priceCurrency: "IDR",
+          price: minPrice,
+        },
+};
+---
+
+<BaseLayout
+  title={product.data.name}
+  description={metaDescription}
+  ogImage={galleryImages[0]?.src}
+  jsonLd={productJsonLd}
+>
+  <div class="mx-auto max-w-6xl px-4 py-8 pb-24 md:px-6 md:pb-12">
+    <div class="mb-6">
+      <Breadcrumb>
+        <BreadcrumbList>
+          <BreadcrumbItem>
+            <BreadcrumbLink href={ROUTES.home}>Beranda</BreadcrumbLink>
+          </BreadcrumbItem>
+          <BreadcrumbSeparator />
+          <BreadcrumbItem>
+            <BreadcrumbLink href={ROUTES.products}>Produk</BreadcrumbLink>
+          </BreadcrumbItem>
+          <BreadcrumbSeparator />
+          <BreadcrumbItem>
+            <BreadcrumbPage>{product.data.name}</BreadcrumbPage>
+          </BreadcrumbItem>
+        </BreadcrumbList>
+      </Breadcrumb>
+    </div>
+
+    <div class="grid grid-cols-1 gap-8 md:grid-cols-12 md:gap-12">
+      {/* Kolom Kiri: Gallery */}
+      <div class="md:col-span-6">
+        <ProductGallery
+          client:load
+          productName={product.data.name}
+          images={galleryImages}
+        />
+      </div>
+
+      {/* Kolom Kanan: Info & Pemilih Variasi */}
+      <div class="md:col-span-6 flex flex-col gap-4">
+        <div>
+          <a
+            href={ROUTES.productCategoryFilter(categorySlug)}
+            class="inline-flex items-center rounded-full bg-secondary px-2.5 py-0.5 text-xs font-medium text-secondary-foreground transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background"
+          >
+            {categoryName}
+          </a>
+          <h1 class="mt-2.5 text-3xl md:text-4xl font-semibold tracking-tight text-foreground leading-[1.2]">
+            {product.data.name}
+          </h1>
+        </div>
+
+        <ProductPurchase
+          client:load
+          productSlug={product.id}
+          productName={product.data.name}
+          basePrice={product.data.price}
+          attributes={product.data.attributes}
+          variants={resolvedVariants}
+        />
+      </div>
+    </div>
+
+    {/* Deskripsi Produk (Prose) */}
+    <section
+      aria-labelledby="heading-description"
+      class="mt-12 border-t border-border pt-8"
+    >
+      <h2
+        id="heading-description"
+        class="mb-4 text-lg font-semibold tracking-tight text-foreground"
+      >
+        Deskripsi
+      </h2>
+      <Prose>
+        <Content />
+      </Prose>
+    </section>
+
+    {/* Produk Terkait */}
+    {
+      relatedProducts.length > 0 && (
+        <section
+          aria-labelledby="heading-related"
+          class="mt-14 border-t border-border pt-10"
+        >
+          <h2
+            id="heading-related"
+            class="mb-6 text-2xl font-semibold tracking-tight text-foreground"
+          >
+            Produk Terkait
+          </h2>
+          <ProductGrid>
+            {relatedProducts.map((rel) => (
+              <ProductCard
+                slug={rel.id}
+                name={rel.data.name}
+                categoryName={categoryName}
+                image={rel.data.gallery[0]}
+                price={rel.data.price}
+                variants={rel.data.variants}
+              />
+            ))}
+          </ProductGrid>
+        </section>
+      )
+    }
+  </div>
+</BaseLayout>

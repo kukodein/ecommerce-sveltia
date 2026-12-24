@@ -1,0 +1,42 @@
+---
+import { getCollection, render } from "astro:content";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import Prose from "@/components/Prose.astro";
+import { formatDateId } from "@/lib/format";
+
+export async function getStaticPaths() {
+  const pages = await getCollection("pages");
+  return pages.map((page) => ({
+    params: { slug: page.id },
+    props: { page },
+  }));
+}
+
+const { page } = Astro.props;
+const { Content } = await render(page);
+const formattedUpdated = formatDateId(page.data.updatedAt);
+---
+
+<BaseLayout
+  title={page.data.title}
+  description={page.data.description ?? page.data.title}
+>
+  <article class="mx-auto max-w-3xl px-4 py-10 md:px-6 md:py-14">
+    <header class="mb-8 border-b border-border pb-6">
+      <h1 class="text-3xl md:text-4xl font-semibold tracking-tight text-foreground leading-[1.2]">
+        {page.data.title}
+      </h1>
+      {
+        formattedUpdated && (
+          <p class="mt-2 text-sm text-muted-foreground">
+            Terakhir diperbarui: <time datetime={page.data.updatedAt.toISOString()}>{formattedUpdated}</time>
+          </p>
+        )
+      }
+    </header>
+
+    <Prose>
+      <Content />
+    </Prose>
+  </article>
+</BaseLayout>

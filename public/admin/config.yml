@@ -1,0 +1,258 @@
+local_backend: true
+
+backend:
+  name: github
+  repo: kukodein/ecommerce-sveltia
+  branch: main
+
+media_folder: src/assets/uploads
+public_folder: /src/assets/uploads
+
+locale: id
+
+collections:
+  - name: products
+    label: Produk
+    label_singular: Produk
+    folder: src/content/products
+    identifier_field: name
+    create: true
+    extension: md
+    format: frontmatter
+    slug: "{{slug}}"
+    summary: "{{name}} ({{category}})"
+    fields:
+      - label: Nama Produk
+        name: name
+        widget: string
+        required: true
+      - label: Kategori
+        name: category
+        widget: relation
+        collection: categories
+        search_fields: [name]
+        value_field: "{{slug}}"
+        display_fields: [name]
+        required: true
+      - label: Harga Dasar (Rp)
+        name: price
+        widget: number
+        value_type: int
+        min: 0
+        required: false
+        hint: "Wajib diisi jika produk tanpa variasi. Diabaikan jika daftar Variasi diisi."
+      - label: Gallery Gambar (Rasio 1:1, Min 800×800)
+        name: gallery
+        widget: list
+        min: 1
+        field:
+          label: Gambar
+          name: image
+          widget: image
+      - label: Atribut Variasi
+        name: attributes
+        widget: list
+        required: false
+        hint: "Contoh: Warna (Hitam, Putih) atau Ukuran (S, M, L, XL)"
+        fields:
+          - label: Nama Atribut
+            name: name
+            widget: string
+          - label: Daftar Opsi
+            name: values
+            widget: list
+            field:
+              label: Nilai Opsi
+              name: value
+              widget: string
+      - label: Kombinasi Variasi
+        name: variants
+        widget: list
+        required: false
+        hint: "Daftarkan kombinasi atribut yang dijual beserta harganya masing-masing."
+        fields:
+          - label: Kombinasi Opsi
+            name: options
+            widget: list
+            fields:
+              - label: Nama Atribut
+                name: attribute
+                widget: string
+              - label: Nilai Opsi
+                name: value
+                widget: string
+          - label: Harga Kombinasi (Rp)
+            name: price
+            widget: number
+            value_type: int
+            min: 0
+          - label: Gambar Spesifik Variasi
+            name: image
+            widget: image
+            required: false
+      - label: Tanggal Publikasi
+        name: publishedAt
+        widget: datetime
+        default: "{{now}}"
+      - label: Draft (Sembunyikan dari Katalog)
+        name: draft
+        widget: boolean
+        default: false
+        required: false
+      - label: Deskripsi Produk
+        name: body
+        widget: markdown
+        required: true
+
+  - name: categories
+    label: Kategori
+    label_singular: Kategori
+    folder: src/content/categories
+    identifier_field: name
+    create: true
+    extension: md
+    format: frontmatter
+    slug: "{{slug}}"
+    summary: "{{name}}"
+    fields:
+      - label: Nama Kategori
+        name: name
+        widget: string
+        required: true
+      - label: Gambar Kategori (Opsional, 1:1)
+        name: image
+        widget: image
+        required: false
+      - label: Deskripsi Singkat
+        name: description
+        widget: text
+        required: false
+
+  - name: pages
+    label: Halaman Statis
+    label_singular: Halaman
+    folder: src/content/pages
+    identifier_field: title
+    create: true
+    extension: md
+    format: frontmatter
+    slug: "{{slug}}"
+    summary: "{{title}}"
+    fields:
+      - label: Judul Halaman
+        name: title
+        widget: string
+        required: true
+      - label: Terakhir Diperbarui
+        name: updatedAt
+        widget: datetime
+        default: "{{now}}"
+      - label: Deskripsi Meta SEO
+        name: description
+        widget: text
+        required: false
+      - label: Konten Halaman
+        name: body
+        widget: markdown
+        required: true
+
+  - name: settings
+    label: Pengaturan Situs
+    files:
+      - name: home
+        label: Home Setting
+        file: src/content/settings/home.json
+        format: json
+        fields:
+          - label: Hero Banner
+            name: hero
+            widget: object
+            fields:
+              - { label: Judul Utama (H1), name: title, widget: string }
+              - { label: Subjudul, name: subtitle, widget: text, required: false }
+              - { label: Gambar Hero, name: image, widget: image, required: false }
+              - { label: Teks Tombol CTA, name: ctaLabel, widget: string, required: false }
+              - { label: URL Tombol CTA, name: ctaUrl, widget: string, required: false }
+          - label: Kategori Pilihan
+            name: featuredCategories
+            widget: relation
+            collection: categories
+            search_fields: [name]
+            value_field: "{{slug}}"
+            display_fields: [name]
+            multiple: true
+            required: false
+          - label: Judul Section Produk Pilihan
+            name: featuredProductsTitle
+            widget: string
+            default: "Produk Pilihan"
+            required: false
+          - label: Produk Pilihan
+            name: featuredProducts
+            widget: relation
+            collection: products
+            search_fields: [name]
+            value_field: "{{slug}}"
+            display_fields: [name]
+            multiple: true
+            required: false
+          - label: Tampilkan Section Produk Terbaru
+            name: showLatest
+            widget: boolean
+            default: true
+          - label: Jumlah Produk Terbaru
+            name: latestCount
+            widget: number
+            value_type: int
+            min: 1
+            max: 24
+            default: 8
+          - label: Poin Keunggulan (Highlights, Maks 4)
+            name: highlights
+            widget: list
+            max: 4
+            required: false
+            fields:
+              - { label: Judul Poin, name: title, widget: string }
+              - { label: Keterangan Singkat, name: text, widget: string }
+
+      - name: general
+        label: General Setting
+        file: src/content/settings/general.json
+        format: json
+        fields:
+          - label: Nama Situs / Toko
+            name: siteName
+            widget: string
+            required: true
+          - label: Logo (Mode Terang)
+            name: logo
+            widget: image
+            required: false
+          - label: Logo (Mode Gelap)
+            name: logoDark
+            widget: image
+            required: false
+          - label: Menu Navigasi Header
+            name: headerMenu
+            widget: list
+            fields:
+              - { label: Label Menu, name: label, widget: string }
+              - { label: URL, name: url, widget: string }
+          - label: Menu Navigasi Footer
+            name: footerMenu
+            widget: list
+            required: false
+            fields:
+              - { label: Label Menu, name: label, widget: string }
+              - { label: URL, name: url, widget: string }
+          - label: Nomor WhatsApp Penjual
+            name: whatsappNumber
+            widget: string
+            required: true
+            hint: "Contoh: 081234567890 atau 6281234567890 (otomatis dinormalisasi ke 62...)"
+          - label: Warna Aksen Merek (--brand)
+            name: accentColor
+            widget: color
+            default: "#15803D"
+            hint: "Hanya dipakai untuk tombol konversi & badge keranjang. Otomatis dicek kontras WCAG ≥ 4.5:1."

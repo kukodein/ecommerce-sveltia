@@ -1,0 +1,17 @@
+{
+  "siteName": "MONO Studio",
+  "logo": "/src/assets/uploads/logo-light.png",
+  "logoDark": "/src/assets/uploads/logo-dark.png",
+  "headerMenu": [
+    { "label": "Beranda", "url": "/" },
+    { "label": "Produk", "url": "/produk" },
+    { "label": "Tentang", "url": "/page/tentang" }
+  ],
+  "footerMenu": [
+    { "label": "Tentang Kami", "url": "/page/tentang" },
+    { "label": "Syarat & Ketentuan", "url": "/page/syarat-ketentuan" },
+    { "label": "Katalog Produk", "url": "/produk" }
+  ],
+  "whatsappNumber": "081234567890",
+  "accentColor": "#15803D"
+}

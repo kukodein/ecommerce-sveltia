@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /keranjang
+Disallow: /admin/
+
+Sitemap: https://toko-minimalis.netlify.app/sitemap-index.xml

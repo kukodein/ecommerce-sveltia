@@ -1,0 +1,33 @@
+{
+  "hero": {
+    "title": "Pakaian Esensial untuk Keseharian Tenang",
+    "subtitle": "Potongan presisi dengan material alami pilihan. Dirancang agar tahan lama, nyaman dipakai, dan mudah dipadukan setiap hari.",
+    "image": "/src/assets/uploads/hero-banner.png",
+    "ctaLabel": "Jelajahi Koleksi",
+    "ctaUrl": "/produk"
+  },
+  "featuredCategories": ["atasan", "bawahan", "aksesoris"],
+  "featuredProductsTitle": "Produk Pilihan",
+  "featuredProducts": [
+    "kaos-katun-bambu-esensial",
+    "kemeja-linen-rileks",
+    "celana-chino-slim-stretch",
+    "tote-bag-kanvas-14oz"
+  ],
+  "showLatest": true,
+  "latestCount": 8,
+  "highlights": [
+    {
+      "title": "Material Pilihan",
+      "text": "Katun bambu, linen alami, dan kanvas tebal dengan jahitan rantai presisi."
+    },
+    {
+      "title": "Pesan Langsung via WhatsApp",
+      "text": "Susun keranjang di web, konfirmasi stok & ongkir langsung bersama tim kami."
+    },
+    {
+      "title": "Pengiriman Seluruh Indonesia",
+      "text": "Dikirim setiap hari kerja dengan pengemasan rapi dan ramah lingkungan."
+    }
+  ]
+}
