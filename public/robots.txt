@@ -3,4 +3,4 @@ Allow: /
 Disallow: /keranjang
 Disallow: /admin/
 
-Sitemap: https://toko-minimalis.netlify.app/sitemap-index.xml
+Sitemap: https://lab.kukode.my.id/ecommerce-sveltia/sitemap-index.xml
